@@ -1,39 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Python SEO Analyzer</title>
-
     <style>
-
         body {
             font-family: Arial, sans-serif;
             max-width: 900px;
             margin: 40px auto;
             padding: 20px;
             background: #f5f5f5;
+            color: #222;
         }
-
         input, textarea, button {
             width: 100%;
             padding: 12px;
             margin: 8px 0 16px;
             box-sizing: border-box;
+            font: inherit;
         }
-
-        textarea {
-            height: 180px;
-        }
-
-        input {
+        textarea { min-height: 180px; resize: vertical; }
+        input, textarea {
             border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
         }
-
         button {
             background: #1769e0;
             color: white;
@@ -41,259 +33,99 @@
             cursor: pointer;
             border-radius: 4px;
         }
-
-        button:hover {
-            background: #1054bd;
-        }
-
+        button:hover { background: #1054bd; }
         .result, .edit-box, .content-box {
             background: white;
             padding: 25px;
             border-radius: 8px;
             margin-top: 20px;
         }
-
-        .edit-box, .content-box {
-            border: 1px solid #ddd;
-        }
-
-        .secondary-btn {
-            background: #444;
-        }
-
-        .success {
-            color: green;
-        }
-
-        .remaining {
-            color: #e67e22;
-            font-weight: bold;
-        }
-
-        .error {
-            color: red;
-        }
-
+        .edit-box, .content-box { border: 1px solid #ddd; }
+        .success { color: green; }
+        .remaining { color: #e67e22; font-weight: bold; }
+        .error { color: #c62828; }
+        .field-label { display: block; font-weight: 600; }
     </style>
-
 </head>
-
 <body>
-
     <h1>SEO Analyzer</h1>
 
     {% if not result %}
-
-        <!-- First SEO Analysis -->
-
         <form method="POST">
+            <label class="field-label" for="title">SEO Title</label>
+            <input id="title" type="text" name="title" placeholder="Enter SEO title" required>
 
-            <label>SEO Title</label>
+            <label class="field-label" for="keyword">Target Keyword</label>
+            <input id="keyword" type="text" name="keyword" placeholder="Enter target keyword" required>
 
-            <input
-                type="text"
-                name="title"
-                placeholder="Enter SEO title"
-                required
-            >
+            <label class="field-label" for="content">Article Content</label>
+            <textarea id="content" name="content" placeholder="Enter article content" required></textarea>
 
-            <label>Target Keyword</label>
-
-            <input
-                type="text"
-                name="keyword"
-                placeholder="Enter target keyword"
-                required
-            >
-
-            <label>Article Content</label>
-
-            <textarea
-                name="content"
-                placeholder="Enter article content"
-                required
-            ></textarea>
-
-            <button type="submit" name="action" value="analyze">
-                Analyze SEO
-            </button>
-
+            <button type="submit" name="action" value="analyze">Analyze SEO</button>
         </form>
-
     {% else %}
-
         {% if result.error %}
-
             <p class="error">{{ result.error }}</p>
-
+            <p><a href="/">Back to analyzer</a></p>
         {% else %}
-
-            <!-- SEO Analysis Result -->
-
             <div class="result">
-
                 <h2>SEO Analysis Result</h2>
-
-                <p>
-                    <strong>Title:</strong>
-                    {{ result.title }}
-                </p>
-
-                <p>
-                    <strong>Keyword:</strong>
-                    {{ result.keyword }}
-                </p>
-
-                <p>
-                    <strong>Word Count:</strong>
-                    {{ result.word_count }}
-                </p>
-
-                <p>
-                    <strong>SEO Score:</strong>
-                    {{ result.score }}/100
-                </p>
-
-                <p>
-                    <strong>Remaining Words:</strong>
-                    {{ result.remaining_words }}
-                </p>
+                <p><strong>Title:</strong> {{ result.title }}</p>
+                <p><strong>Keyword:</strong> {{ result.keyword }}</p>
+                <p><strong>Word Count:</strong> {{ result.word_count }}</p>
+                <p><strong>SEO Score:</strong> {{ result.score }}/100</p>
+                <p><strong>Remaining Words:</strong> {{ result.remaining_words }}</p>
 
                 <h3>Suggestions</h3>
-
                 {% if result.suggestions %}
-
                     <ul>
                         {% for suggestion in result.suggestions %}
                             <li>{{ suggestion }}</li>
                         {% endfor %}
                     </ul>
-
                 {% else %}
-
-                    <p class="success">
-                        All basic SEO checks passed!
-                    </p>
-
+                    <p class="success">All basic SEO checks passed!</p>
                 {% endif %}
-
             </div>
-
-
-            <!-- Edit SEO Details -->
 
             <div class="edit-box">
-
                 <h3>Edit SEO Details</h3>
-
                 <form method="POST">
+                    <textarea name="existing_content" hidden>{{ result.content }}</textarea>
 
-                    <input
-                        type="hidden"
-                        name="existing_content"
-                        value="{{ result.content }}"
-                    >
+                    <label class="field-label" for="edit-title">SEO Title</label>
+                    <input id="edit-title" type="text" name="title" value="{{ result.title }}" required>
 
-                    <label>SEO Title</label>
+                    <label class="field-label" for="edit-keyword">Target Keyword</label>
+                    <input id="edit-keyword" type="text" name="keyword" value="{{ result.keyword }}" required>
 
-                    <input
-                        type="text"
-                        name="title"
-                        value="{{ result.title }}"
-                        required
-                    >
-
-                    <label>Target Keyword</label>
-
-                    <input
-                        type="text"
-                        name="keyword"
-                        value="{{ result.keyword }}"
-                        required
-                    >
-
-                    <button
-                        type="submit"
-                        name="action"
-                        value="update_details"
-                    >
-                        Update SEO Details
-                    </button>
-
+                    <button type="submit" name="action" value="update_details">Update SEO Details</button>
                 </form>
-
             </div>
 
-
-            <!-- Add Remaining Content -->
-
             {% if result.remaining_words > 0 %}
-
                 <div class="content-box">
-
                     <h3>Add Remaining Content</h3>
-
-                    <p class="remaining">
-                        {{ result.remaining_words }} words remaining
-                    </p>
-
+                    <p class="remaining">{{ result.remaining_words }} words remaining</p>
                     <form method="POST">
+                        <input type="hidden" name="title" value="{{ result.title }}">
+                        <input type="hidden" name="keyword" value="{{ result.keyword }}">
+                        <textarea name="existing_content" hidden>{{ result.content }}</textarea>
 
-                        <input
-                            type="hidden"
-                            name="title"
-                            value="{{ result.title }}"
-                        >
+                        <label class="field-label" for="additional-content">Additional Article Content</label>
+                        <textarea id="additional-content" name="additional_content" placeholder="Enter only new content here..." required></textarea>
 
-                        <input
-                            type="hidden"
-                            name="keyword"
-                            value="{{ result.keyword }}"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="existing_content"
-                            value="{{ result.content }}"
-                        >
-
-                        <label>Additional Article Content</label>
-
-                        <textarea
-                            name="additional_content"
-                            placeholder="Enter only new content here..."
-                            required
-                        ></textarea>
-
-                        <button
-                            type="submit"
-                            name="action"
-                            value="add_content"
-                        >
-                            Add Content & Update SEO
-                        </button>
-
+                        <button type="submit" name="action" value="add_content">Add Content &amp; Update SEO</button>
                     </form>
-
                 </div>
-
             {% else %}
-
                 <div class="content-box">
-
-                    <h3 class="success">
-                        Article has reached 500 words!
-                    </h3>
-
+                    <h3 class="success">Article has reached 500 words!</h3>
                 </div>
-
             {% endif %}
 
+            <p><a href="/">Start a new analysis</a></p>
         {% endif %}
-
     {% endif %}
-
 </body>
-
 </html>
-  
